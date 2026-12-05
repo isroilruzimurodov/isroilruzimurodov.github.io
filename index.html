@@ -205,6 +205,7 @@ body.open .sheetmenu a.big{opacity:1;translate:0 0}
 body.open .sheetmenu a.big:nth-child(1){transition-delay:.18s}
 body.open .sheetmenu a.big:nth-child(2){transition-delay:.26s}
 body.open .sheetmenu a.big:nth-child(3){transition-delay:.34s}
+body.open .sheetmenu a.big:nth-child(4){transition-delay:.42s}
 .sheetmenu a.big:hover{color:var(--dim)}
 .msoc{display:flex;gap:clamp(14px,3vw,34px);margin-top:clamp(20px,4vh,46px);
   font:400 13px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
@@ -212,6 +213,7 @@ body.open .sheetmenu a.big:nth-child(3){transition-delay:.34s}
 </style>
 <div class="sheetmenu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" inert>
   <a class="big" href="#work">Work</a>
+  <a class="big" href="#research">Research</a>
   <a class="big" href="#about">About</a>
   <a class="big" href="#contact">Contact</a>
   <div class="msoc">
@@ -349,6 +351,114 @@ main{position:relative;z-index:10}
       <span class="num">05</span><span class="nm">MahallaUSA</span>
       <span class="mt">Brooklyn-based Uzbek-American nonprofit. Community organising and diaspora content</span>
       <span class="ar" aria-hidden="true"></span>
+    </div>
+  </div>
+</section>
+
+<!-- research -->
+<style>
+.rgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(28px,5vw,90px);align-items:start}
+.lede{font:500 clamp(20px,2.5vw,38px)/1.32 var(--sans);letter-spacing:-.02em;max-width:24ch;color:var(--ink)}
+.lede em{font-style:normal;color:var(--dim)}
+
+/* two-script demo */
+.pair{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);margin-top:clamp(30px,5vh,64px)}
+.pcell{background:var(--bg);padding:clamp(18px,2.6vw,30px)}
+.pcell span{display:block;font:400 11px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;
+  color:var(--dim);margin-bottom:12px}
+.pcell b{display:block;font:500 clamp(17px,2.1vw,27px)/1.3 var(--sans);letter-spacing:-.02em;font-weight:500}
+.pcell i{display:block;font:400 clamp(11px,1vw,13px)/1.5 var(--mono);font-style:normal;
+  color:var(--mut);margin-top:12px}
+.pcell.ok i{color:rgba(255,255,255,.72)}
+.pcell.bad i{color:#ff6b5e}
+@media (min-width:901px){.pair{grid-template-columns:1fr 1fr}}
+
+/* method */
+.steps{border-top:1px solid var(--line);margin-top:clamp(40px,7vh,88px)}
+.step{display:grid;grid-template-columns:auto 1fr;gap:clamp(16px,2.6vw,40px);align-items:baseline;
+  padding:clamp(18px,3vh,32px) clamp(6px,1.4vw,22px);border-bottom:1px solid var(--line)}
+.step em{font:400 clamp(11px,1.1vw,14px)/1 var(--mono);font-style:normal;letter-spacing:.14em;color:var(--dim)}
+.step h3{font:900 clamp(20px,2.8vw,40px)/1.05 var(--sans);letter-spacing:-.03em;margin:0 0 10px}
+.step p{font:400 clamp(12px,1.05vw,14.5px)/1.6 var(--mono);color:var(--mut);max-width:62ch;margin:0}
+@media (max-width:900px){.rgrid{grid-template-columns:1fr}.lede{max-width:100%}
+  .step{grid-template-columns:1fr;gap:8px}}
+
+/* daily log */
+.logs{border-top:1px solid var(--line);margin-top:clamp(40px,7vh,88px);
+  padding-bottom:clamp(50px,9vh,110px)}
+.entry{display:grid;grid-template-columns:15ch 1fr;gap:clamp(14px,2.4vw,36px);align-items:baseline;
+  padding:clamp(14px,2.2vh,24px) clamp(6px,1.4vw,22px);border-bottom:1px solid var(--line);
+  font:400 clamp(12px,1.05vw,14.5px)/1.6 var(--mono)}
+.entry time{color:var(--dim);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.entry p{margin:0;color:var(--mut);max-width:72ch}
+.entry p b{font-weight:400;color:var(--ink)}
+@media (max-width:900px){.entry{grid-template-columns:1fr;gap:6px}}
+</style>
+<section id="research" class="wrap">
+  <p class="lab rise">Research · In progress</p>
+  <h2 class="h2 rise">Two scripts,<br>one language.</h2>
+  <div class="rgrid">
+    <p class="lede rise">Uzbek is written in two alphabets. Forty million people switch between Latin and Cyrillic every day — but the language models built for Uzbek are trained almost entirely on Latin text. <em>Nobody has measured what that costs when the words arrive in the other script.</em></p>
+    <div class="facts rise">
+      <div class="fact"><span>Question</span><b>How much accuracy is lost on Cyrillic?</b></div>
+      <div class="fact"><span>Method</span><b>Parallel-script evaluation, 3 models</b></div>
+      <div class="fact"><span>Output</span><b>Public dataset · benchmark · normaliser</b></div>
+      <div class="fact"><span>Presenting</span><b>BARS 2027 — May 26, BMCC</b></div>
+      <div class="fact"><span>Status</span><b>Literature review</b></div>
+      <div class="fact"><span>Why me</span><b>Native speaker, reads both scripts</b></div>
+    </div>
+  </div>
+
+  <div class="pair rise">
+    <div class="pcell ok">
+      <span>Latin — the training script</span>
+      <b>Bu kitob juda yaxshi.</b>
+      <i>→ positive ✓</i>
+    </div>
+    <div class="pcell bad">
+      <span>Cyrillic — same sentence</span>
+      <b>Бу китоб жуда яхши.</b>
+      <i>→ negative ✗</i>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="step rise">
+      <em>01</em>
+      <div>
+        <h3>Build the parallel set</h3>
+        <p>Take labelled Uzbek sentences and generate a Cyrillic twin of each. Same meaning, same label, different alphabet. Five hundred verified by hand.</p>
+      </div>
+    </div>
+    <div class="step rise">
+      <em>02</em>
+      <div>
+        <h3>Measure the gap</h3>
+        <p>Run both versions through three pretrained models and record every place they disagree. The size of that disagreement is the finding.</p>
+      </div>
+    </div>
+    <div class="step rise">
+      <em>03</em>
+      <div>
+        <h3>Map the failures</h3>
+        <p>Catalogue where transliteration itself breaks — the letters with no clean counterpart. This part cannot be automated or outsourced; it needs someone who reads both scripts.</p>
+      </div>
+    </div>
+    <div class="step rise">
+      <em>04</em>
+      <div>
+        <h3>Test the fix</h3>
+        <p>Normalise everything to Latin before inference and see how much accuracy comes back. If the gap closes, the fix is cheap and reusable. If it doesn't, the problem runs deeper than the alphabet — which is the more interesting result.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="logs">
+    <p class="lab rise" style="padding-top:0">Log</p>
+    <!-- NEW ENTRIES GO AT THE TOP OF THIS LIST -->
+    <div class="entry rise">
+      <time>05 Dec 2026</time>
+      <p><b>Day 00.</b> Scope set. The question is whether the Latin–Cyrillic gap in Uzbek models has already been measured by someone else. Starting the literature review — if the ground is taken, the angle changes before any code gets written.</p>
     </div>
   </div>
 </section>
