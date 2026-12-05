@@ -361,18 +361,6 @@ main{position:relative;z-index:10}
 .lede{font:500 clamp(20px,2.5vw,38px)/1.32 var(--sans);letter-spacing:-.02em;max-width:24ch;color:var(--ink)}
 .lede em{font-style:normal;color:var(--dim)}
 
-/* two-script demo */
-.pair{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);margin-top:clamp(30px,5vh,64px)}
-.pcell{background:var(--bg);padding:clamp(18px,2.6vw,30px)}
-.pcell span{display:block;font:400 11px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;
-  color:var(--dim);margin-bottom:12px}
-.pcell b{display:block;font:500 clamp(17px,2.1vw,27px)/1.3 var(--sans);letter-spacing:-.02em;font-weight:500}
-.pcell i{display:block;font:400 clamp(11px,1vw,13px)/1.5 var(--mono);font-style:normal;
-  color:var(--mut);margin-top:12px}
-.pcell.ok i{color:rgba(255,255,255,.72)}
-.pcell.bad i{color:#ff6b5e}
-@media (min-width:901px){.pair{grid-template-columns:1fr 1fr}}
-
 /* method */
 .steps{border-top:1px solid var(--line);margin-top:clamp(40px,7vh,88px)}
 .step{display:grid;grid-template-columns:auto 1fr;gap:clamp(16px,2.6vw,40px);align-items:baseline;
@@ -395,30 +383,16 @@ main{position:relative;z-index:10}
 @media (max-width:900px){.entry{grid-template-columns:1fr;gap:6px}}
 </style>
 <section id="research" class="wrap">
-  <p class="lab rise">Research · In progress</p>
-  <h2 class="h2 rise">Two scripts,<br>one language.</h2>
+  <p class="lab rise">Research · Starting out</p>
+  <h2 class="h2 rise">Finding<br>the question.</h2>
   <div class="rgrid">
-    <p class="lede rise">Uzbek is written in two alphabets. Forty million people switch between Latin and Cyrillic every day — but the language models built for Uzbek are trained almost entirely on Latin text. <em>Nobody has measured what that costs when the words arrive in the other script.</em></p>
+    <p class="lede rise">I want to work where machine learning meets the body — EEG, biosignals, the noisy data a person produces just by being alive. <em>I'm at the beginning: learning the tools, reading the papers, looking for a mentor. My first idea died in a literature review, and that turned out to be the useful part.</em></p>
     <div class="facts rise">
-      <div class="fact"><span>Question</span><b>How much accuracy is lost on Cyrillic?</b></div>
-      <div class="fact"><span>Method</span><b>Parallel-script evaluation, 3 models</b></div>
-      <div class="fact"><span>Output</span><b>Public dataset · benchmark · normaliser</b></div>
-      <div class="fact"><span>Presenting</span><b>BARS 2027 — May 26, BMCC</b></div>
-      <div class="fact"><span>Status</span><b>Literature review</b></div>
-      <div class="fact"><span>Why me</span><b>Native speaker, reads both scripts</b></div>
-    </div>
-  </div>
-
-  <div class="pair rise">
-    <div class="pcell ok">
-      <span>Latin — the training script</span>
-      <b>Bu kitob juda yaxshi.</b>
-      <i>→ positive ✓</i>
-    </div>
-    <div class="pcell bad">
-      <span>Cyrillic — same sentence</span>
-      <b>Бу китоб жуда яхши.</b>
-      <i>→ negative ✗</i>
+      <div class="fact"><span>Direction</span><b>Machine learning on biosignals</b></div>
+      <div class="fact"><span>Target</span><b>BARS 2027 — May 26, BMCC</b></div>
+      <div class="fact"><span>Status</span><b>Learning the tools, seeking a mentor</b></div>
+      <div class="fact"><span>Ideas killed so far</span><b>One</b></div>
+      <div class="fact"><span>Background</span><b>CS major, no lab experience yet</b></div>
     </div>
   </div>
 
@@ -426,29 +400,29 @@ main{position:relative;z-index:10}
     <div class="step rise">
       <em>01</em>
       <div>
-        <h3>Build the parallel set</h3>
-        <p>Take labelled Uzbek sentences and generate a Cyrillic twin of each. Same meaning, same label, different alphabet. Five hundred verified by hand.</p>
+        <h3>Learn the tools</h3>
+        <p>MNE-Python, free EEG datasets from PhysioNet, frequency bands, filtering out the blinks and the mains hum. Enough to walk into a professor's office with a real question instead of enthusiasm.</p>
       </div>
     </div>
     <div class="step rise">
       <em>02</em>
       <div>
-        <h3>Measure the gap</h3>
-        <p>Run both versions through three pretrained models and record every place they disagree. The size of that disagreement is the finding.</p>
+        <h3>Find a mentor</h3>
+        <p>BMCC has faculty working on EEG, assistive robotics and machine learning on physiological data. Emails going out this month.</p>
       </div>
     </div>
     <div class="step rise">
       <em>03</em>
       <div>
-        <h3>Map the failures</h3>
-        <p>Catalogue where transliteration itself breaks — the letters with no clean counterpart. This part cannot be automated or outsourced; it needs someone who reads both scripts.</p>
+        <h3>Pick a question nobody has answered</h3>
+        <p>Check the literature before writing code, not after. I learned this the fast way, which is cheaper than the slow way.</p>
       </div>
     </div>
     <div class="step rise">
       <em>04</em>
       <div>
-        <h3>Test the fix</h3>
-        <p>Normalise everything to Latin before inference and see how much accuracy comes back. If the gap closes, the fix is cheap and reusable. If it doesn't, the problem runs deeper than the alphabet — which is the more interesting result.</p>
+        <h3>Present it</h3>
+        <p>BMCC Annual Research Symposium, May 26, 2027. Poster, three minutes, judges who will ask how the data was split.</p>
       </div>
     </div>
   </div>
@@ -458,7 +432,11 @@ main{position:relative;z-index:10}
     <!-- NEW ENTRIES GO AT THE TOP OF THIS LIST -->
     <div class="entry rise">
       <time>05 Dec 2026</time>
-      <p><b>Day 00.</b> Scope set. The question is whether the Latin–Cyrillic gap in Uzbek models has already been measured by someone else. Starting the literature review — if the ground is taken, the angle changes before any code gets written.</p>
+      <p><b>Day 01.</b> Literature review killed the idea. Two public benchmarks already measure Uzbek models across Latin and Cyrillic, and the transliteration problem was solved in 2021. Worse, the gap I expected is under one point — Uzbek text online is split evenly between the two alphabets, so the models saw plenty of both. Two hours of searching saved a semester. Switching direction: EEG and machine learning, which is where I wanted to end up anyway.</p>
+    </div>
+    <div class="entry rise">
+      <time>05 Dec 2026</time>
+      <p><b>Day 00.</b> First idea: measure how much accuracy Uzbek language models lose when text arrives in Cyrillic instead of Latin. Before writing anything, check whether it's been done.</p>
     </div>
   </div>
 </section>
