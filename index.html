@@ -352,7 +352,7 @@ main{position:relative;z-index:10}
 }
 </style>
 <section id="work" class="wrap">
-  <p class="lab rise">Work · Five things</p>
+  <p class="lab rise">Work · Six things</p>
   <h2 class="h2 rise"><span class="sc">Built, led,</span><br><span class="sc">and still running.</span></h2>
   <div class="rows">
     <a class="row rise" href="https://karvon.app">
@@ -367,20 +367,26 @@ main{position:relative;z-index:10}
       <span class="ar" aria-hidden="true">↗</span>
       <span class="ghost" aria-hidden="true">EduPath</span>
     </a>
+    <a class="row rise" href="ml-lab/">
+      <span class="num">03</span><span class="nm sc">ML Lab</span>
+      <span class="mt">Interactive machine learning lab in English and Uzbek — train the models yourself. One HTML file, written from scratch</span>
+      <span class="ar" aria-hidden="true">↗</span>
+      <span class="ghost" aria-hidden="true">ML Lab</span>
+    </a>
     <div class="row rise">
-      <span class="num">03</span><span class="nm sc">SIMUN</span>
+      <span class="num">04</span><span class="nm sc">SIMUN</span>
       <span class="mt">Samarkand International Model United Nations. Founded and led as Secretary-General, 2025</span>
       <span class="ar" aria-hidden="true"></span>
       <span class="ghost" aria-hidden="true">SIMUN</span>
     </div>
     <div class="row rise">
-      <span class="num">04</span><span class="nm sc">UVA</span>
+      <span class="num">05</span><span class="nm sc">UVA</span>
       <span class="mt">Uzbekistan Volunteers Association. 300–400 volunteers supervised; anti-doping lead, World Triathlon Cup 2025</span>
       <span class="ar" aria-hidden="true"></span>
       <span class="ghost" aria-hidden="true">UVA</span>
     </div>
     <div class="row rise">
-      <span class="num">05</span><span class="nm sc">MahallaUSA</span>
+      <span class="num">06</span><span class="nm sc">MahallaUSA</span>
       <span class="mt">Brooklyn-based Uzbek-American nonprofit. Community organising and diaspora content</span>
       <span class="ar" aria-hidden="true"></span>
       <span class="ghost" aria-hidden="true">MahallaUSA</span>
@@ -402,7 +408,7 @@ main{position:relative;z-index:10}
 </style>
 <section class="wrap">
   <div class="stats rise">
-    <div class="stat"><b data-to="5" data-pad="2">00</b><span>Ventures &amp; programmes</span></div>
+    <div class="stat"><b data-to="6" data-pad="2">00</b><span>Ventures &amp; programmes</span></div>
     <div class="stat"><b data-to="300" data-suf="+">0</b><span>Volunteers led</span></div>
     <div class="stat"><b data-to="4" data-pad="2">00</b><span>Languages</span></div>
     <div class="stat"><b data-to="2" data-pad="2">00</b><span>Countries lived in</span></div>
@@ -416,6 +422,9 @@ main{position:relative;z-index:10}
 .lede em{font-style:normal;color:var(--dim)}
 
 /* method */
+.step h3 .done{display:inline-block;vertical-align:middle;margin-left:10px;transform:translateY(-1px);
+  font:400 9.5px/1 var(--mono);font-style:normal;letter-spacing:.18em;text-transform:uppercase;
+  color:rgba(224,38,58,.9);border:1px solid rgba(224,38,58,.45);border-radius:2px;padding:4px 7px}
 .steps{border-top:1px solid var(--line);margin-top:clamp(40px,7vh,88px)}
 .step{display:grid;grid-template-columns:auto 1fr;gap:clamp(16px,2.6vw,40px);align-items:baseline;
   padding:clamp(18px,3vh,32px) clamp(6px,1.4vw,22px);border-bottom:1px solid var(--line)}
@@ -437,14 +446,15 @@ main{position:relative;z-index:10}
 @media (max-width:900px){.entry{grid-template-columns:1fr;gap:6px}}
 </style>
 <section id="research" class="wrap">
-  <p class="lab rise">Research · Starting out</p>
+  <p class="lab rise">Research · Under way</p>
   <h2 class="h2 rise"><span class="sc">Finding</span><br><span class="sc">the question.</span></h2>
   <div class="rgrid">
-    <p class="lede rise">I want to work where machine learning meets the body — EEG, biosignals, the noisy data a person produces just by being alive. <em>I'm at the beginning: learning the tools, reading the papers, looking for a mentor. My first idea died in a literature review, and that turned out to be the useful part.</em></p>
+    <p class="lede rise">I want to work where machine learning meets the body — EEG, biosignals, the noisy data a person produces just by being alive. <em>I'm early, but no longer alone in it: a BMCC faculty member working on EEG and machine learning has taken me onto his research team. My first idea died in a literature review, and that turned out to be the useful part.</em></p>
     <div class="facts rise">
-      <div class="fact"><span>Direction</span><b>Machine learning on biosignals</b></div>
+      <div class="fact"><span>Direction</span><b>Sleep health — NHANES data</b></div>
+      <div class="fact"><span>Mentor</span><b>BMCC faculty — EEG and machine learning</b></div>
       <div class="fact"><span>Target</span><b>BARS 2027 — May 26, BMCC</b></div>
-      <div class="fact"><span>Status</span><b>Learning the tools, seeking a mentor</b></div>
+      <div class="fact"><span>Status</span><b>On the team; learning the analysis</b></div>
       <div class="fact"><span>Ideas killed so far</span><b>One</b></div>
       <div class="fact"><span>Background</span><b>CS major, no lab experience yet</b></div>
     </div>
@@ -461,15 +471,15 @@ main{position:relative;z-index:10}
     <div class="step rise">
       <em>02</em>
       <div>
-        <h3><span class="sc">Find a mentor</span></h3>
-        <p>BMCC has faculty working on EEG, assistive robotics and machine learning on physiological data. Emails going out this month.</p>
+        <h3><span class="sc">Find a mentor</span> <i class="done">Done</i></h3>
+        <p>I wrote to BMCC faculty working on EEG and machine learning. One of them took me onto his research team without waiting for funding to come through, and handed me a student research guide to work from.</p>
       </div>
     </div>
     <div class="step rise">
       <em>03</em>
       <div>
         <h3><span class="sc">Pick a question nobody has answered</span></h3>
-        <p>Check the literature before writing code, not after. I learned this the fast way, which is cheaper than the slow way.</p>
+        <p>The starting direction is sleep health in the NHANES survey data. Now the work is to read far enough into it to find the question that is actually still open — checking the literature before writing code, not after.</p>
       </div>
     </div>
     <div class="step rise">
@@ -484,6 +494,10 @@ main{position:relative;z-index:10}
   <div class="logs">
     <p class="lab rise" style="padding-top:0">Log</p>
     <!-- NEW ENTRIES GO AT THE TOP OF THIS LIST -->
+    <div class="entry rise">
+      <time>06 Dec 2026</time>
+      <p><b>Day 02.</b> Mentor secured. A BMCC faculty member working on EEG and machine learning said yes and put me on his research team — funding or no funding, which settles the thing I was most worried about. The starting direction he gave me is sleep health using NHANES, the national health survey, and he sent a student research guide to build from. Not the EEG work itself yet, but it is real data and a real question, and the analysis is the part I need to learn anyway. Reading the guide this week.</p>
+    </div>
     <div class="entry rise">
       <time>05 Dec 2026</time>
       <p><b>Day 01.</b> Literature review killed the idea. Two public benchmarks already measure Uzbek models across Latin and Cyrillic, and the transliteration problem was solved in 2021. Worse, the gap I expected is under one point — Uzbek text online is split evenly between the two alphabets, so the models saw plenty of both. Two hours of searching saved a semester. Switching direction: EEG and machine learning, which is where I wanted to end up anyway.</p>
