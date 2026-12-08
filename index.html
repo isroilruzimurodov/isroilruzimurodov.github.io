@@ -252,27 +252,6 @@ main{position:relative;z-index:10}
 .intro .btn{clip-path:inset(0 100% 0 0)}
 .intro .lbl{opacity:0}
 
-
-.train{position:absolute;left:calc(34 * var(--u));top:44%;width:calc(164 * var(--u));
-  opacity:0;transition:opacity .6s .3s;color:var(--dim);
-  font:400 calc(11 * var(--u))/1.5 var(--mono);letter-spacing:.04em;text-transform:uppercase}
-.train.live{opacity:1}
-.train .k{display:block;color:rgba(224,38,58,.85);letter-spacing:.2em;font-size:calc(9.5 * var(--u));
-  padding-bottom:calc(7 * var(--u));border-bottom:1px solid var(--line);margin-bottom:calc(7 * var(--u))}
-.train .r{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.train b{font-weight:400;color:var(--ink);font-variant-numeric:tabular-nums}
-.train canvas{display:block;width:100%;height:calc(30 * var(--u));margin:calc(8 * var(--u)) 0;
-  border:1px solid var(--line)}
-.train button{background:none;border:1px solid var(--line);color:var(--mut);cursor:pointer;
-  font:400 calc(9.5 * var(--u))/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;
-  padding:calc(6 * var(--u)) calc(9 * var(--u));transition:background .2s,color .2s,border-color .2s}
-.train button:hover{background:var(--ink);color:#000;border-color:var(--ink)}
-.intro .train{opacity:0!important}
-@media (max-width:820px){
-  .train{left:calc(18 * var(--u));top:auto;bottom:calc(112 * var(--u));width:calc(142 * var(--u));
-    font-size:calc(10 * var(--u))}
-  .train canvas{height:calc(22 * var(--u))}
-}
 .cue{position:absolute;left:50%;bottom:calc(34 * var(--u));transform:translateX(-50%);
   display:flex;flex-direction:column;align-items:center;gap:calc(9 * var(--u));
   font:400 calc(10.5 * var(--u))/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;
@@ -305,14 +284,6 @@ main{position:relative;z-index:10}
 
   <p class="copy bl"><span class="ln"><span>I don't pick one field.</span></span><span class="ln"><span><b>I pick the hard ones.</b></span></span></p>
   <p class="copy br"><span class="ln"><span>Still early.</span></span><span class="ln"><span><b>Already building.</b></span></span></p>
-
-  <div class="train">
-    <span class="k">Neural field</span>
-    <div class="r"><span>epoch</span><b class="ep">0000</b></div>
-    <div class="r"><span>loss</span><b class="lo">1.0000</b></div>
-    <canvas aria-hidden="true"></canvas>
-    <div class="r"><span class="st">training</span><button type="button">Retrain</button></div>
-  </div>
 
   <div class="cue"><i></i><span>Scroll</span></div>
 </section>
@@ -1025,7 +996,7 @@ main{position:relative;z-index:10}
     tx=(e.clientX/innerWidth-.5)*2; ty=(e.clientY/innerHeight-.5)*2;
   },{passive:true});
   addEventListener("scroll",function(){
-    var want=scrollY > innerHeight*0.78;
+    var want=scrollY > innerHeight*0.52;
     if(want!==on){ on=want; on?start():stop(); }
   },{passive:true});
   document.addEventListener("visibilitychange",function(){
@@ -1034,288 +1005,176 @@ main{position:relative;z-index:10}
 
   size();
   if(RM){ t=0; step(); stop(); }
-  else if(scrollY > innerHeight*0.78){ on=true; start(); }
+  else if(scrollY > innerHeight*0.52){ on=true; start(); }
 })();
 </script>
 <script>
-/* The hero is a neural field that trains in front of you.
-   A small MLP over random Fourier features learns f(x,y) -> brightness against
-   the cut-out, by plain Adam on mini-batches. It starts as noise and resolves
-   into the portrait over about twenty seconds, then stops and holds the result.
-   Written out by hand — no library, same as the ML Lab. */
+/* The hero portrait as a point cloud.
+   The cut-out is sampled into particles; luminance becomes depth, so the face
+   stands off the plate. Points fly in from a scattered shell on load, drift and
+   rotate, part around the pointer, and blow apart as the hero scrolls away.
+   Canvas 2D into an ImageData buffer — no WebGL, so it runs everywhere. */
 (function(){
   var cv=document.getElementById("cloud"), src=document.getElementById("plate");
   if(!cv||!src) return;
   var ctx=cv.getContext("2d",{alpha:true});
   var RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---- shapes ---- */
-  var F=20, FD=2*F, H=28;                 // fourier pairs, feature width, hidden width
-  var GW=0, GH=0, NPIX=0;
-  var FEAT=null, TGT=null, MSK=null, IN=null, OUT=null;  // features, target, in-figure flag, index lists
-  var W1,B1,W2,B2,W3,B3, mW1,vW1,mB1,vB1,mW2,vW2,mB2,vB2,mW3,vW3,mB3,vB3;
-  var gW1,gB1,gW2,gB2,gW3,gB3;
-  var a1=new Float32Array(H), a2=new Float32Array(H), z1=new Float32Array(H), z2=new Float32Array(H);
-  var d1=new Float32Array(H), d2=new Float32Array(H);
+  var W=0,H=0,img=null,buf=null,px32=null;
+  var N=0, PX=null,PY=null,PZ=null, SX=null,SY=null,SZ=null, LUM=null, SEED=null;
+  var t=0, raf=0, running=false, ready=false, AR=1.876;
+  var mx=-1e5,my=-1e5, rx=0,ry=0,trx=0,try_=0;
+  var intro=0, burst=0, RL=0, RT=0;
 
-  var LR=0.030, B1M=0.9, B2M=0.999, EPS=1e-8, adamT=0;
-  var BATCH=140, STEPS=6, MAXEP=1250;
-  var epoch=0, loss=1, hist=[], done=false, built=false;
-
-  var W=0,Hh=0, buf=null, px32=null, raf=0, running=false, seen=false;
-  var rowCursor=0, lod=4, settleAt=0, settled=false;
-
-  /* ---- build the dataset from the cut-out ---- */
-  function build(){
-    var big = innerWidth>900;
-    GW = big?144:92; GH = Math.round(GW*src.naturalHeight/src.naturalWidth);
-    var oc=document.createElement("canvas"); oc.width=GW; oc.height=GH;
+  /* ---- sample the picture into particles ---------------------------------- */
+  function sample(){
+    var SW = innerWidth>900 ? 190 : 140;
+    var SH = Math.round(SW*src.naturalHeight/src.naturalWidth);
+    var oc=document.createElement("canvas"); oc.width=SW; oc.height=SH;
     var octx=oc.getContext("2d",{willReadFrequently:true});
-    try{ octx.filter="blur(0.7px)"; }catch(e){}
-    octx.drawImage(src,0,0,GW,GH);
+    try{ octx.filter="blur(1.15px)"; }catch(e){}
+    octx.drawImage(src,0,0,SW,SH);
+    try{ octx.filter="none"; }catch(e){}
     var d;
-    try{ d=octx.getImageData(0,0,GW,GH).data; }catch(e){ return false; }
+    try{ d=octx.getImageData(0,0,SW,SH).data; }catch(e){ return false; }
 
-    NPIX=GW*GH;
-    TGT=new Float32Array(NPIX); MSK=new Uint8Array(NPIX);
-    FEAT=new Float32Array(NPIX*FD);
-
-    /* random Fourier projection — this is what lets a tiny net hold fine detail */
-    var Bm=new Float32Array(2*F), sig=5.4;
-    for(var f=0;f<F;f++){
-      Bm[f*2]   = gauss()*sig;
-      Bm[f*2+1] = gauss()*sig;
-    }
-    for(var y=0,k=0;y<GH;y++){
-      var py=(y/(GH-1))*2-1;
-      for(var x=0;x<GW;x++,k++){
-        var pxn=(x/(GW-1))*2-1, i=k*4;
-        var al=d[i+3]/255;
-        TGT[k]=(d[i]/255)*al;
-        MSK[k]=al>0.25?1:0;
-        var base=k*FD;
-        for(var f2=0;f2<F;f2++){
-          var ang=6.2831853*(Bm[f2*2]*pxn + Bm[f2*2+1]*py);
-          FEAT[base+f2*2]=Math.sin(ang);
-          FEAT[base+f2*2+1]=Math.cos(ang);
-        }
+    var keep=[];
+    for(var y=0;y<SH;y++){
+      for(var x=0;x<SW;x++){
+        var i=(y*SW+x)*4, a=d[i+3];
+        if(a<52) continue;
+        var vy=y/SH;
+        if(vy>0.50 && Math.random() > 1-(vy-0.50)*1.25) continue;  // thin the torso out
+        keep.push(x,y,d[i]/255);
       }
     }
-    var inn=[], out=[];
-    for(var q=0;q<NPIX;q++) (MSK[q]?inn:out).push(q);
-    IN=Int32Array.from(inn); OUT=Int32Array.from(out);
-    if(!IN.length) return false;
-    init();
-    return true;
-  }
-
-  function gauss(){
-    var u=0,v=0; while(!u) u=Math.random(); while(!v) v=Math.random();
-    return Math.sqrt(-2*Math.log(u))*Math.cos(6.2831853*v);
-  }
-
-  function zeros(n){ return new Float32Array(n); }
-
-  function init(){
-    var s1=Math.sqrt(2/FD), s2=Math.sqrt(2/H);
-    W1=zeros(FD*H); B1=zeros(H); W2=zeros(H*H); B2=zeros(H); W3=zeros(H); B3=zeros(1);
-    for(var i=0;i<W1.length;i++) W1[i]=gauss()*s1;
-    for(i=0;i<W2.length;i++)     W2[i]=gauss()*s2;
-    for(i=0;i<W3.length;i++)     W3[i]=gauss()*s2;
-    mW1=zeros(FD*H); vW1=zeros(FD*H); mB1=zeros(H); vB1=zeros(H);
-    mW2=zeros(H*H);  vW2=zeros(H*H);  mB2=zeros(H); vB2=zeros(H);
-    mW3=zeros(H);    vW3=zeros(H);    mB3=zeros(1); vB3=zeros(1);
-    gW1=zeros(FD*H); gB1=zeros(H); gW2=zeros(H*H); gB2=zeros(H); gW3=zeros(H); gB3=zeros(1);
-    adamT=0; epoch=0; loss=1; hist.length=0; done=false; lod=4; rowCursor=0;
-  }
-
-  /* ---- forward for one sample ---- */
-  function fwd(base){
-    var i,j,s;
-    for(i=0;i<H;i++){
-      s=B1[i];
-      for(j=0;j<FD;j++) s+=FEAT[base+j]*W1[j*H+i];
-      z1[i]=s; a1[i]=s>0?s:0;
+    N=keep.length/3;
+    PX=new Float32Array(N); PY=new Float32Array(N); PZ=new Float32Array(N);
+    SX=new Float32Array(N); SY=new Float32Array(N); SZ=new Float32Array(N);
+    LUM=new Float32Array(N); SEED=new Float32Array(N);
+    var ar=SH/SW; AR=ar;
+    for(var k=0;k<N;k++){
+      var X=keep[k*3], Y=keep[k*3+1], L=keep[k*3+2];
+      PX[k]=(X/SW-0.5);
+      PY[k]=(Y/SH-0.5)*ar;
+      PZ[k]=(Math.pow(L,0.75)-0.33)*0.46 + (Math.random()-0.5)*0.012;
+      LUM[k]=L*(1-Math.max(0,(Y/SH-0.46))*0.95);
+      var th=Math.random()*6.2832, ph=Math.acos(2*Math.random()-1), r=0.75+Math.random()*1.5;
+      SX[k]=Math.sin(ph)*Math.cos(th)*r;
+      SY[k]=Math.cos(ph)*r*0.8;
+      SZ[k]=Math.sin(ph)*Math.sin(th)*r;
+      SEED[k]=Math.random()*6.2832;
     }
-    for(i=0;i<H;i++){
-      s=B2[i];
-      for(j=0;j<H;j++) s+=a1[j]*W2[j*H+i];
-      z2[i]=s; a2[i]=s>0?s:0;
-    }
-    s=B3[0];
-    for(i=0;i<H;i++) s+=a2[i]*W3[i];
-    return 1/(1+Math.exp(-s));
+    return N>0;
   }
 
-  /* ---- one mini-batch, Adam ---- */
-  function trainStep(){
-    gW1.fill(0); gB1.fill(0); gW2.fill(0); gB2.fill(0); gW3.fill(0); gB3[0]=0;
-    var tot=0, nin=0, i, j, k;
-    for(var b=0;b<BATCH;b++){
-      var inside = Math.random()<0.75;
-      k = inside ? IN[(Math.random()*IN.length)|0] : OUT[(Math.random()*OUT.length)|0];
-      var base=k*FD, y=fwd(base), t=TGT[k], err=y-t;
-      if(inside){ tot+=err*err; nin++; }
-      var dz3=2*err*y*(1-y)/BATCH;
-      gB3[0]+=dz3;
-      for(i=0;i<H;i++){
-        gW3[i]+=dz3*a2[i];
-        d2[i]=z2[i]>0 ? dz3*W3[i] : 0;
-      }
-      for(i=0;i<H;i++){
-        gB2[i]+=d2[i];
-        var di=d2[i];
-        if(di!==0) for(j=0;j<H;j++) gW2[j*H+i]+=di*a1[j];
-      }
-      for(j=0;j<H;j++){
-        var s=0;
-        for(i=0;i<H;i++) s+=d2[i]*W2[j*H+i];
-        d1[j]= z1[j]>0 ? s : 0;
-      }
-      for(i=0;i<H;i++){
-        gB1[i]+=d1[i];
-        var e1=d1[i];
-        if(e1!==0) for(j=0;j<FD;j++) gW1[j*H+i]+=e1*FEAT[base+j];
-      }
-    }
-    adamT++;
-    var bc1=1-Math.pow(B1M,adamT), bc2=1-Math.pow(B2M,adamT);
-    adam(W1,gW1,mW1,vW1,bc1,bc2); adam(B1,gB1,mB1,vB1,bc1,bc2);
-    adam(W2,gW2,mW2,vW2,bc1,bc2); adam(B2,gB2,mB2,vB2,bc1,bc2);
-    adam(W3,gW3,mW3,vW3,bc1,bc2); adam(B3,gB3,mB3,vB3,bc1,bc2);
-    return nin ? Math.sqrt(tot/nin) : 0;
-  }
-
-  function adam(p,g,m,v,bc1,bc2){
-    for(var i=0;i<p.length;i++){
-      var gi=g[i];
-      m[i]=B1M*m[i]+(1-B1M)*gi;
-      v[i]=B2M*v[i]+(1-B2M)*gi*gi;
-      p[i]-=LR*(m[i]/bc1)/(Math.sqrt(v[i]/bc2)+EPS);
-    }
-  }
-
-  /* ---- draw a slice of the field ---- */
-  function paint(rows){
-    var bw=W/GW*lod, bh=Hh/GH*lod;
-    var r0=rowCursor, r1=Math.min(GH, r0+rows*lod);
-    for(var gy=r0; gy<r1; gy+=lod){
-      var y0=(gy/GH*Hh)|0, y1=Math.min(Hh,(y0+bh+1)|0);
-      for(var gx=0; gx<GW; gx+=lod){
-        var k=gy*GW+gx, v=fwd(k*FD);
-        var c=(v*255)|0; if(c>255)c=255; if(c<0)c=0;
-        var col=MSK[k] ? (255<<24)|(c<<16)|(c<<8)|c : 0;
-        var x0=(gx/GW*W)|0, x1=Math.min(W,(x0+bw+1)|0);
-        for(var yy=y0; yy<y1; yy++){
-          var off=yy*W;
-          for(var xx=x0; xx<x1; xx++) px32[off+xx]=col;
-        }
-      }
-    }
-    rowCursor = r1>=GH ? 0 : r1;
-  }
-
-  /* ---- loop ---- */
-  var hud=null, elEp=null, elLo=null, elSt=null, spark=null, sctx=null;
-  function frame(){
-    if(!done){
-      var L=0;
-      for(var s=0;s<STEPS;s++) L=trainStep();
-      loss=loss*0.86+L*0.14; epoch++;
-      if(epoch%4===0){ hist.push(loss); if(hist.length>120) hist.shift(); }
-      if(epoch> MAXEP*0.12) lod=2;
-      if(epoch> MAXEP*0.34) lod=1;
-      if(epoch>=MAXEP){ done=true; lod=1; rowCursor=0; settleAt=performance.now()+1400; }
-      hudTick();
-    }
-    paint(done?10:7);
-    ctx.putImageData(buf,0,0);
-    if(done && rowCursor===0){
-      if(!settled && performance.now()>=settleAt){ settle(); return; }
-      if(!settled){ raf=requestAnimationFrame(frame); return; }
-      stop(); return;
-    }
-    raf=requestAnimationFrame(frame);
-  }
-
-  /* once it has converged, the photo it was approximating comes up over the top */
-  function settle(){
-    settled=true; stop();
-    src.style.opacity="1";
-    cv.classList.remove("on");
-    hud && hud.classList.add("fin");
-  }
-
-  function hudTick(){
-    if(!elEp) return;
-    elEp.textContent=String(epoch).padStart(4,"0");
-    elLo.textContent=loss.toFixed(4);  // rmse on the figure
-    if(done) elSt.textContent="converged";
-    if(sctx && epoch%4===0){
-      var w=spark.width, h=spark.height;
-      sctx.clearRect(0,0,w,h);
-      if(hist.length>1){
-        var mx=Math.max.apply(null,hist), mn=Math.min.apply(null,hist), rg=(mx-mn)||1;
-        sctx.beginPath();
-        for(var i=0;i<hist.length;i++){
-          var x=i/(hist.length-1)*w, y=h-((hist[i]-mn)/rg)*(h-2)-1;
-          i?sctx.lineTo(x,y):sctx.moveTo(x,y);
-        }
-        sctx.strokeStyle="rgba(224,38,58,.85)"; sctx.lineWidth=1; sctx.stroke();
-      }
-    }
-  }
+  function rect(){ var r=cv.getBoundingClientRect(); RL=r.left; RT=r.top; }
 
   function size(){
-    W=cv.clientWidth|0; Hh=cv.clientHeight|0;
-    if(W<2||Hh<2) return;
-    cv.width=W; cv.height=Hh;
-    buf=ctx.createImageData(W,Hh);
+    W=cv.clientWidth|0; H=cv.clientHeight|0;
+    if(W<2||H<2) return;
+    cv.width=W; cv.height=H;
+    buf=ctx.createImageData(W,H);
     px32=new Uint32Array(buf.data.buffer);
-    rowCursor=0;
+    rect();
   }
 
-  function start(){ if(running||!built) return; running=true; raf=requestAnimationFrame(frame); }
+  /* ---- frame -------------------------------------------------------------- */
+  function step(){
+    t++;
+    if((t&15)===0) rect();
+    if(intro<1) intro=Math.min(1,intro+0.0092);
+    px32.fill(0);
+
+    trx += ((my<-1e4?0:(my/innerHeight-0.5)*0.30) - trx)*0.045;
+    try_+= ((mx<-1e4?0:(mx/innerWidth -0.5)*0.62) - try_)*0.045;
+    ry = 0.16*Math.sin(t*0.0036) + try_;
+    rx = 0.055*Math.sin(t*0.0027) - trx;
+
+    var cy=Math.cos(ry), sy=Math.sin(ry), cx=Math.cos(rx), sx=Math.sin(rx);
+    var S = H/AR*0.93, CX = W*0.5, CY = H*0.465;
+    var e = intro<1 ? 1-Math.pow(1-intro,3) : 1;
+    var breathe = 1 + 0.012*Math.sin(t*0.013);
+    var mxl=mx-RL, myl=my-RT;
+
+    for(var k=0;k<N;k++){
+      var X,Y,Z;
+      if(e<1){
+        var w=1-e;
+        X=PX[k]+(SX[k]-PX[k])*w; Y=PY[k]+(SY[k]-PY[k])*w; Z=PZ[k]+(SZ[k]-PZ[k])*w;
+      } else { X=PX[k]; Y=PY[k]; Z=PZ[k]; }
+
+      if(burst>0.001){
+        X+=SX[k]*burst*0.85; Y+=SY[k]*burst*0.85; Z+=SZ[k]*burst*0.85;
+      }
+
+      /* a slow swim so the cloud is never frozen */
+      var s=SEED[k];
+      X+=0.0045*Math.sin(t*0.019+s); Y+=0.0045*Math.cos(t*0.016+s*1.7);
+
+      X*=breathe; Y*=breathe;
+
+      var x1= X*cy + Z*sy, z1= -X*sy + Z*cy;
+      var y1= Y*cx - z1*sx, z2= Y*sx + z1*cx;
+
+      var dep = 2.55 - z2, pr = 2.42/dep;
+      var sxp = CX + x1*pr*S, syp = CY - y1*pr*S;
+
+      /* the pointer parts the cloud */
+      if(mxl>-1e4){
+        var ddx=sxp-mxl, ddy=syp-myl, dd=ddx*ddx+ddy*ddy;
+        if(dd<14000 && dd>0.5){
+          var f=(1-dd/14000); f=f*f*34;
+          var dl=Math.sqrt(dd); sxp+=ddx/dl*f; syp+=ddy/dl*f;
+        }
+      }
+
+      var ix=sxp|0, iy=syp|0;
+      if(ix<0||iy<0||ix>=W||iy>=H) continue;
+
+      var near=Math.max(0,Math.min(1,(z2+0.30)*1.45));
+      var v=(0.055+0.945*Math.pow(LUM[k],1.22))*(0.40+0.60*near)*e;
+      if(burst>0.001) v*=Math.max(0,1-burst*1.3);
+      if(v<=0.035) continue;
+      var c=(v*255)|0; if(c>255)c=255;
+      var al=((0.30+0.70*Math.min(1,v*3.2))*255*e)|0;
+      var col=(al<<24)|(c<<16)|(c<<8)|c;
+
+      var o=iy*W+ix, wide = ix+2<W, tall = iy+2<H;
+      px32[o]=col;
+      if(ix+1<W) px32[o+1]=col;
+      if(wide) px32[o+2]=col;
+      if(iy+1<H){ px32[o+W]=col; if(ix+1<W) px32[o+W+1]=col; if(wide) px32[o+W+2]=col; }
+      if(tall){ px32[o+2*W]=col; if(ix+1<W) px32[o+2*W+1]=col; if(wide) px32[o+2*W+2]=col; }
+    }
+
+    ctx.putImageData(buf,0,0);
+    raf=requestAnimationFrame(step);
+  }
+
+  function start(){ if(running||!ready) return; running=true; raf=requestAnimationFrame(step); }
   function stop(){ running=false; cancelAnimationFrame(raf); }
 
-  function retrain(){
-    if(!built) return;
-    init(); stop(); settled=false; settleAt=0;
-    px32.fill(0); ctx.putImageData(buf,0,0);
-    src.style.opacity="0"; cv.classList.add("on");
-    if(hud) hud.classList.remove("fin");
-    elSt && (elSt.textContent="training");
-    start();
-  }
-
-  function hudBuild(){
-    hud=document.querySelector(".train"); if(!hud) return;
-    elEp=hud.querySelector(".ep"); elLo=hud.querySelector(".lo"); elSt=hud.querySelector(".st");
-    spark=hud.querySelector("canvas");
-    if(spark){ spark.width=128; spark.height=30; sctx=spark.getContext("2d"); }
-    var btn=hud.querySelector("button");
-    btn && btn.addEventListener("click",retrain);
-    hud.classList.add("live");
-  }
+  /* ---- wiring ------------------------------------------------------------- */
+  addEventListener("pointermove",function(e){ mx=e.clientX; my=e.clientY; },{passive:true});
+  addEventListener("pointerleave",function(){ mx=my=-1e5; },{passive:true});
+  addEventListener("resize",function(){ size(); if(RM&&ready){t=0;intro=1;step();stop();} },{passive:true});
+  addEventListener("scroll",function(){
+    burst=Math.min(1.6, Math.max(0, scrollY/innerHeight*1.5));
+    var on = scrollY < innerHeight*0.60;
+    if(on&&!running&&!RM) start(); else if(!on&&running) stop();
+  },{passive:true});
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden) stop(); else if(scrollY<innerHeight*0.60&&!RM) start();
+  });
 
   function go(){
     size();
-    if(!build()) return;
-    built=true; cv.classList.add("on"); src.style.opacity="0";
-    hudBuild();
-    if(RM){ done=true; lod=1; while(rowCursor!==0||!px32[0]){ paint(GH); break; } paint(GH); ctx.putImageData(buf,0,0); return; }
-    start();
+    if(!sample()) return;
+    ready=true;
+    cv.classList.add("on");
+    if(RM){ intro=1; step(); stop(); } else start();
   }
-
-  addEventListener("scroll",function(){
-    if(!built||done) return;
-    if(scrollY>innerHeight*0.9) stop(); else if(!running) start();
-  },{passive:true});
-  addEventListener("resize",function(){ var w0=W; size(); if(built&&W!==w0&&!running&&done){ rowCursor=0; paint(GH); ctx.putImageData(buf,0,0);} },{passive:true});
-  document.addEventListener("visibilitychange",function(){
-    if(document.hidden) stop(); else if(built&&!done) start();
-  });
-
   if(src.complete && src.naturalWidth) go();
   else src.addEventListener("load", go, {once:true});
 })();
