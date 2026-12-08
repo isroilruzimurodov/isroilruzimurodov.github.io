@@ -210,6 +210,7 @@ body.open .sheetmenu a.big:nth-child(1){transition-delay:.18s}
 body.open .sheetmenu a.big:nth-child(2){transition-delay:.26s}
 body.open .sheetmenu a.big:nth-child(3){transition-delay:.34s}
 body.open .sheetmenu a.big:nth-child(4){transition-delay:.42s}
+body.open .sheetmenu a.big:nth-child(5){transition-delay:.50s}
 .sheetmenu a.big:hover{color:var(--dim)}
 .msoc{display:flex;gap:clamp(14px,3vw,34px);margin-top:clamp(20px,4vh,46px);
   font:400 13px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
@@ -217,6 +218,7 @@ body.open .sheetmenu a.big:nth-child(4){transition-delay:.42s}
 </style>
 <div class="sheetmenu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" inert>
   <a class="big" href="#work">Work</a>
+  <a class="big" href="#thelab">Lab</a>
   <a class="big" href="#research">Research</a>
   <a class="big" href="#about">About</a>
   <a class="big" href="#contact">Contact</a>
@@ -413,6 +415,64 @@ main{position:relative;z-index:10}
     <div class="stat"><b data-to="4" data-pad="2">00</b><span>Languages</span></div>
     <div class="stat"><b data-to="2" data-pad="2">00</b><span>Countries lived in</span></div>
   </div>
+</section>
+
+<!-- lab -->
+<style>
+.labsec{padding-bottom:clamp(50px,9vh,110px)}
+.labsec .intro2{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(20px,4vw,70px);
+  align-items:end;margin-bottom:clamp(20px,3.4vh,34px)}
+.labsec p.say{font:500 clamp(16px,1.5vw,21px)/1.5 var(--sans);letter-spacing:-.01em;color:var(--mut);max-width:46ch}
+.labsec p.say b{font-weight:500;color:var(--ink)}
+#lab{border:1px solid var(--line);background:#050506}
+#lab .field{display:block;width:100%;height:clamp(300px,46vh,460px);cursor:crosshair;touch-action:none}
+#lab .bar{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(8px,1.2vw,16px);
+  padding:clamp(11px,1.6vh,16px) clamp(12px,1.6vw,20px);border-top:1px solid var(--line);
+  font:400 clamp(10px,.92vw,12px)/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+#lab .sw{display:inline-flex;align-items:center;gap:7px;background:none;border:1px solid var(--line);
+  color:var(--dim);cursor:pointer;padding:7px 11px;font:inherit;letter-spacing:.14em;transition:border-color .2s,color .2s}
+#lab .sw i{width:9px;height:9px;border-radius:50%;display:block}
+#lab .sw[data-c="0"] i{background:#fff}
+#lab .sw[data-c="1"] i{background:#e0263a}
+#lab .sw[aria-pressed="true"]{border-color:rgba(255,255,255,.55);color:var(--ink)}
+#lab button.act{background:none;border:1px solid var(--line);color:var(--mut);cursor:pointer;
+  padding:7px 13px;font:inherit;letter-spacing:.16em;transition:background .2s,color .2s,border-color .2s}
+#lab button.act:hover{background:var(--ink);color:#000;border-color:var(--ink)}
+#lab .go{border-color:rgba(224,38,58,.5);color:rgba(224,38,58,.95)}
+#lab .go:hover{background:#e0263a;color:#fff;border-color:#e0263a}
+#lab .read{margin-left:auto;display:flex;gap:clamp(12px,1.8vw,26px)}
+#lab .read b{font-weight:400;color:var(--ink);font-variant-numeric:tabular-nums;margin-left:7px}
+.labsec .more{display:inline-block;margin-top:clamp(16px,2.4vh,26px);
+  font:400 clamp(11px,1vw,13px)/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;
+  color:var(--dim);border-bottom:1px solid var(--line);padding-bottom:6px;transition:color .2s,border-color .2s}
+.labsec .more:hover{color:var(--ink);border-color:var(--ink)}
+@media (max-width:900px){
+  .labsec .intro2{grid-template-columns:1fr;gap:14px;align-items:start}
+  #lab .read{margin-left:0;width:100%;justify-content:space-between}
+}
+</style>
+<section id="thelab" class="wrap labsec">
+  <p class="lab rise">Lab · Your turn</p>
+  <div class="intro2">
+    <h2 class="h2 rise" style="margin-bottom:0"><span class="sc">Train it</span><br><span class="sc">yourself.</span></h2>
+    <p class="say rise">Most portfolios tell you what someone can do. <b>Click the canvas to drop a point, then press Train.</b> A small network — two inputs, two hidden layers, about four hundred weights — learns to separate the two colours while you watch. No library; it is written out by hand, the same way the full lab is.</p>
+  </div>
+  <div id="lab" class="rise">
+    <canvas class="field"></canvas>
+    <div class="bar">
+      <button class="sw" type="button" data-c="0" aria-pressed="true"><i></i>Class A</button>
+      <button class="sw" type="button" data-c="1" aria-pressed="false"><i></i>Class B</button>
+      <button class="act go" type="button">Train</button>
+      <button class="act re" type="button">Reset</button>
+      <button class="act cl" type="button">Clear</button>
+      <div class="read">
+        <span>epoch<b class="ep">0000</b></span>
+        <span>loss<b class="lo">—</b></span>
+        <span>acc<b class="ac">—</b></span>
+      </div>
+    </div>
+  </div>
+  <a class="more" href="ml-lab/">Open the full lab — three experiments, English and Uzbek ↗</a>
 </section>
 
 <!-- research -->
@@ -1177,6 +1237,201 @@ main{position:relative;z-index:10}
   }
   if(src.complete && src.naturalWidth) go();
   else src.addEventListener("load", go, {once:true});
+})();
+</script>
+<script>
+/* A working classifier embedded in the page. Click to drop points, press Train,
+   and watch a small MLP carve a boundary between the two classes. 2 -> 14 -> 14 -> 1,
+   Adam, full batch. Written out by hand, no library. */
+(function(){
+  var wrap=document.getElementById("lab"); if(!wrap) return;
+  var cv=wrap.querySelector("canvas.field"); if(!cv) return;
+  var ctx=cv.getContext("2d");
+  var RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var elEp=wrap.querySelector(".ep"), elLo=wrap.querySelector(".lo"), elAc=wrap.querySelector(".ac");
+  var bTrain=wrap.querySelector(".go"), bReset=wrap.querySelector(".re"),
+      bClear=wrap.querySelector(".cl"), swatch=wrap.querySelectorAll(".sw");
+
+  var H=14, LR=0.055, B1M=0.9, B2M=0.999, EPS=1e-8;
+  var W1,b1,W2,b2,W3,b3, m=[],v=[], adamT=0;
+  var P=[], cls=0, epoch=0, loss=1, acc=0, running=false, raf=0, started=false;
+  var W=0,Hh=0,DPR=1, GW=0,GH=0, CELL=9;
+  var fc=document.createElement("canvas"), fctx=fc.getContext("2d"), fbuf=null, f32=null, OUT=null;
+  var a1=new Float32Array(H), a2=new Float32Array(H), z1=new Float32Array(H), z2=new Float32Array(H);
+
+  function gauss(){ var u=0,w=0; while(!u)u=Math.random(); while(!w)w=Math.random();
+    return Math.sqrt(-2*Math.log(u))*Math.cos(6.2831853*w); }
+  function z(n){ return new Float32Array(n); }
+
+  function init(){
+    W1=z(2*H); b1=z(H); W2=z(H*H); b2=z(H); W3=z(H); b3=z(1);
+    var s1=Math.sqrt(2/2), s2=Math.sqrt(2/H);
+    for(var i=0;i<W1.length;i++) W1[i]=gauss()*s1;
+    for(i=0;i<W2.length;i++) W2[i]=gauss()*s2;
+    for(i=0;i<W3.length;i++) W3[i]=gauss()*s2;
+    m=[z(2*H),z(H),z(H*H),z(H),z(H),z(1)];
+    v=[z(2*H),z(H),z(H*H),z(H),z(H),z(1)];
+    adamT=0; epoch=0; loss=1; acc=0;
+  }
+
+  function fwd(x,y){
+    var i,j,s;
+    for(i=0;i<H;i++){ s=b1[i]+x*W1[i]+y*W1[H+i]; z1[i]=s; a1[i]=s>0?s:0.08*s; }
+    for(i=0;i<H;i++){ s=b2[i]; for(j=0;j<H;j++) s+=a1[j]*W2[j*H+i]; z2[i]=s; a2[i]=s>0?s:0.08*s; }
+    s=b3[0]; for(i=0;i<H;i++) s+=a2[i]*W3[i];
+    return 1/(1+Math.exp(-s));
+  }
+
+  var gW1=z(2*H),gb1=z(H),gW2=z(H*H),gb2=z(H),gW3=z(H),gb3=z(1);
+  var d1=new Float32Array(H), d2=new Float32Array(H);
+
+  function step(){
+    if(P.length<2) return;
+    gW1.fill(0); gb1.fill(0); gW2.fill(0); gb2.fill(0); gW3.fill(0); gb3[0]=0;
+    var tot=0, right=0, n=P.length, i, j;
+    for(var p=0;p<n;p++){
+      var pt=P[p], out=fwd(pt.x,pt.y), t=pt.c;
+      var e=out-t;
+      tot += -(t*Math.log(out+1e-9)+(1-t)*Math.log(1-out+1e-9));
+      if((out>0.5?1:0)===t) right++;
+      var dz3=e/n;
+      gb3[0]+=dz3;
+      for(i=0;i<H;i++){ gW3[i]+=dz3*a2[i]; d2[i]=(z2[i]>0?1:0.08)*dz3*W3[i]; }
+      for(i=0;i<H;i++){ gb2[i]+=d2[i]; var di=d2[i];
+        if(di) for(j=0;j<H;j++) gW2[j*H+i]+=di*a1[j]; }
+      for(j=0;j<H;j++){ var s=0; for(i=0;i<H;i++) s+=d2[i]*W2[j*H+i];
+        d1[j]=(z1[j]>0?1:0.08)*s; }
+      for(i=0;i<H;i++){ gb1[i]+=d1[i]; gW1[i]+=d1[i]*pt.x; gW1[H+i]+=d1[i]*pt.y; }
+    }
+    adamT++;
+    var bc1=1-Math.pow(B1M,adamT), bc2=1-Math.pow(B2M,adamT);
+    var ps=[W1,b1,W2,b2,W3,b3], gs=[gW1,gb1,gW2,gb2,gW3,gb3];
+    for(var q=0;q<ps.length;q++){
+      var pa=ps[q], ga=gs[q], ma=m[q], va=v[q];
+      for(i=0;i<pa.length;i++){
+        var g=ga[i];
+        ma[i]=B1M*ma[i]+(1-B1M)*g;
+        va[i]=B2M*va[i]+(1-B2M)*g*g;
+        pa[i]-=LR*(ma[i]/bc1)/(Math.sqrt(va[i]/bc2)+EPS);
+      }
+    }
+    epoch++; loss=tot/n; acc=right/n;
+  }
+
+  /* ---- paint: a soft field, then a crisp contour on top ---- */
+  function paint(){
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    ctx.clearRect(0,0,W,Hh);
+    if(!f32) return;
+
+    for(var gy=0, k=0; gy<GH; gy++){
+      for(var gx=0; gx<GW; gx++, k++){
+        var o=fwd(((gx+0.5)/GW)*2-1, ((gy+0.5)/GH)*2-1);
+        OUT[k]=o;
+        var d=Math.abs(o-0.5)*2, al;
+        if(o>0.5){ al=(0.04+d*0.19)*255|0; f32[k]=(al<<24)|(58<<16)|(38<<8)|224; }
+        else     { al=(0.015+d*0.07)*255|0; f32[k]=(al<<24)|(255<<16)|(255<<8)|255; }
+      }
+    }
+    fctx.putImageData(fbuf,0,0);
+    ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality="high";
+    ctx.drawImage(fc,0,0,GW,GH,0,0,W,Hh);
+
+    /* the boundary itself, traced cell by cell */
+    var sx=W/GW, sy=Hh/GH, cxs=[], cys=[];
+    ctx.beginPath();
+    for(gy=0;gy<GH-1;gy++){
+      for(gx=0;gx<GW-1;gx++){
+        var i00=gy*GW+gx,
+            v00=OUT[i00]-0.5, v10=OUT[i00+1]-0.5,
+            v01=OUT[i00+GW]-0.5, v11=OUT[i00+GW+1]-0.5;
+        var n=0, t;
+        if(v00*v10<0){ t=v00/(v00-v10); cxs[n]=(gx+0.5+t)*sx; cys[n]=(gy+0.5)*sy; n++; }
+        if(v10*v11<0){ t=v10/(v10-v11); cxs[n]=(gx+1.5)*sx;   cys[n]=(gy+0.5+t)*sy; n++; }
+        if(v01*v11<0){ t=v01/(v01-v11); cxs[n]=(gx+0.5+t)*sx; cys[n]=(gy+1.5)*sy; n++; }
+        if(v00*v01<0){ t=v00/(v00-v01); cxs[n]=(gx+0.5)*sx;   cys[n]=(gy+0.5+t)*sy; n++; }
+        if(n===2){ ctx.moveTo(cxs[0],cys[0]); ctx.lineTo(cxs[1],cys[1]); }
+      }
+    }
+    ctx.strokeStyle="rgba(255,255,255,.55)"; ctx.lineWidth=1.2; ctx.stroke();
+
+    for(var i=0;i<P.length;i++){
+      var p=P[i], px_=(p.x+1)/2*W, py_=(p.y+1)/2*Hh;
+      ctx.beginPath(); ctx.arc(px_, py_, 3.4, 0, 6.2832);
+      ctx.fillStyle = p.c ? "#e0263a" : "#ffffff"; ctx.fill();
+      ctx.lineWidth=1.1; ctx.strokeStyle="rgba(5,5,6,.8)"; ctx.stroke();
+    }
+    if(elEp){
+      elEp.textContent=String(epoch).padStart(4,"0");
+      elLo.textContent=P.length>1?loss.toFixed(4):"—";
+      elAc.textContent=P.length>1?(acc*100).toFixed(0)+"%":"—";
+    }
+  }
+
+  function loop(){
+    for(var s=0;s<14;s++) step();
+    paint();
+    /* stop once it has nothing left to learn, rather than spinning forever */
+    if(P.length>1 && (loss<0.006 || epoch>4000)){ halt(); bTrain.textContent="Train"; return; }
+    if(running) raf=requestAnimationFrame(loop);
+  }
+  function go(){ if(running||RM) return; running=true; bTrain.textContent="Pause"; raf=requestAnimationFrame(loop); }
+  function halt(){ running=false; bTrain.textContent="Train"; cancelAnimationFrame(raf); }
+
+  /* ---- seed: a wave the net has to bend around ---- */
+  function moons(){
+    P.length=0;
+    for(var i=0;i<96;i++){
+      var x=Math.random()*1.9-0.95, y=Math.random()*1.9-0.95;
+      var edge=0.46*Math.sin(x*3.3);
+      if(Math.abs(y-edge)<0.10) continue;          // leave the boundary itself clear
+      P.push({x:x, y:y, c: y>edge ? 1 : 0});
+    }
+  }
+
+  function size(){
+    DPR=Math.min(2,devicePixelRatio||1);
+    W=cv.clientWidth|0; Hh=cv.clientHeight|0;
+    if(W<2) return;
+    cv.width=Math.round(W*DPR); cv.height=Math.round(Hh*DPR);
+    CELL = W>760 ? 9 : 8;
+    GW=Math.ceil(W/CELL); GH=Math.ceil(Hh/CELL);
+    fc.width=GW; fc.height=GH;
+    fbuf=fctx.createImageData(GW,GH); f32=new Uint32Array(fbuf.data.buffer);
+    OUT=new Float32Array(GW*GH);
+    paint();
+  }
+
+  cv.addEventListener("pointerdown",function(e){
+    var r=cv.getBoundingClientRect();
+    P.push({ x:((e.clientX-r.left)/r.width)*2-1, y:((e.clientY-r.top)/r.height)*2-1, c:cls });
+    if(!running) paint();
+  });
+  cv.addEventListener("contextmenu",function(e){ e.preventDefault(); });
+
+  swatch.forEach(function(b){
+    b.addEventListener("click",function(){
+      cls=+b.dataset.c;
+      swatch.forEach(function(o){ o.setAttribute("aria-pressed", o===b ? "true":"false"); });
+    });
+  });
+  bTrain.addEventListener("click",function(){ running?halt():go(); });
+  bReset.addEventListener("click",function(){ halt(); init(); moons(); paint(); });
+  bClear.addEventListener("click",function(){ halt(); init(); P.length=0; paint(); });
+  addEventListener("resize",size,{passive:true});
+
+  init(); moons(); size();
+
+  /* start once it is actually on screen, stop when it leaves */
+  if("IntersectionObserver" in window){
+    new IntersectionObserver(function(es){
+      es.forEach(function(en){
+        if(en.isIntersecting){ if(!started){ started=true; go(); } }
+        else if(running) halt();
+      });
+    },{threshold:.3}).observe(wrap);
+  }
 })();
 </script>
 </body>
